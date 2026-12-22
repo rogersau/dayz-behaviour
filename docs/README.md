@@ -11,6 +11,7 @@ The remaining guides are organized by what a new contributor or operator needs t
 5. [DayZ server agent](server-agent.md) — standalone Windows agent, durable forwarding, home-hosted central services, and Cloudflare Tunnel routing.
 6. [Releases and published images](releases.md) — release assets, GHCR images, checksums, upgrades, rollback, and release publication.
 7. [Operations, security, and privacy](operations.md) — monitoring, agent queues, spool recovery, backups, migrations, administrator access, retention, and player deletion.
+8. [Synthetic replay simulator and case-review sandbox](sandbox-and-simulator.md) — deterministic synthetic telemetry replay (`cmd/simulate`) and zero-dependency interactive case-review UI (`cmd/sandboxd`) with zero real player PII.
 
 ## Reading paths
 
@@ -28,4 +29,4 @@ Read Analysis and review before using the admin explorer. A review tier is an ev
 
 ### I need to operate it in production
 
-Read all seven guides. Pay particular attention to pinned versions, the agent and central network boundaries, direct-identity handling, retention, deletion, backups, rollback, and deployment-specific visibility validation.
+Read all eight guides (the first seven cover production operations). Pay particular attention to pinned versions, the agent and central network boundaries, direct-identity handling, retention, deletion, backups, rollback, and deployment-specific visibility validation.

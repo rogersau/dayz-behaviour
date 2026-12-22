@@ -41,6 +41,8 @@ Read [Architecture](docs/architecture.md) for the complete data flow and trust m
 | `cmd/normalize` | Converts immutable raw batches into PostgreSQL records using direct DayZ/Steam identities |
 | `cmd/analyse` | Builds observations, audio cue facts, matched controls, feature estimates, and review tiers |
 | `cmd/reviewd` | Steam-authenticated evidence browser and review API |
+| `cmd/simulate` | Deterministic synthetic telemetry replay simulator (zero real player PII) |
+| `cmd/sandboxd` | Local interactive case-review UI sandbox for synthetic or replayed raw batches |
 | `cmd/retention` | Dry-run-first raw, normalized, and review retention |
 | `cmd/privacy-delete` | Audited deletion of one durable player identity |
 
@@ -190,6 +192,7 @@ See [Operations, security, and privacy](docs/operations.md) for backups, spool r
 - [DayZ server agent](docs/server-agent.md)
 - [Releases and published images](docs/releases.md)
 - [Operations, security, and privacy](docs/operations.md)
+- [Synthetic replay simulator and case-review sandbox](docs/sandbox-and-simulator.md)
 
 ## Current maturity
 
