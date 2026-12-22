@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DayZ Behaviour — Synthetic Case-Review Sandbox</title>
+  <link rel="stylesheet" href="/assets/sandbox.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">DB</span>
+        <div>
+          <strong>Case-Review Sandbox</strong>
+          <span class="sub">Synthetic Telemetry Replay &amp; Evidence Workbench</span>
+        </div>
+        <span class="pill pill-synth">SYNTHETIC · ZERO PII</span>
+      </div>
+
+      <form id="replay-form" class="replay-bar" autocomplete="off">
+        <label>
+          <span>Scenario</span>
+          <select id="cfg-scenario"></select>
+        </label>
+        <label class="narrow">
+          <span>Seed</span>
+          <input id="cfg-seed" type="number" value="42" min="1" max="999999">
+        </label>
+        <label class="narrow">
+          <span>Sessions</span>
+          <input id="cfg-sessions" type="number" value="4" min="1" max="10">
+        </label>
+        <label class="narrow">
+          <span>Trials/Ses</span>
+          <input id="cfg-trials" type="number" value="10" min="4" max="30">
+        </label>
+        <button id="run-replay" type="submit" class="btn-primary">Run Replay</button>
+        <a href="/api/sandbox/export" class="btn-ghost" download="synthetic-telemetry-batches.json">Export JSON</a>
+      </form>
+    </header>
+
+    <div class="safety-banner">
+      <strong>Evaluation Sandbox Notice:</strong>
+      All identities, positions, rays, and audio cues are deterministically generated synthetic data.
+      Review tiers prioritize human review only — they are never cheat probabilities or automated verdicts.
+      <span id="run-meta" class="run-meta"></span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">CASE REVIEW QUEUE</p>
+              <span id="queue-count" class="muted">0 candidates</span>
+            </div>
+          </div>
+
+          <div id="tier-filters" class="chip-row">
+            <button type="button" class="chip active" data-tier="">All</button>
+            <button type="button" class="chip" data-tier="REVIEW">Review</button>
+            <button type="button" class="chip" data-tier="MONITOR">Monitor</button>
+            <button type="button" class="chip" data-tier="INSUFFICIENT_DATA">Insufficient</button>
+          </div>
+
+          <label class="search-box">
+            <input id="queue-search" type="search" placeholder="Filter synthetic player or archetype…">
+          </label>
+
+          <div id="candidate-list" class="candidate-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <p class="eyebrow">REPLAY DATA QUALITY</p>
+          <div id="quality-grid" class="quality-grid"></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="workspace" class="workspace">
+          <div class="case-header">
+            <div>
+              <div class="case-title-row">
+                <p class="eyebrow">CASE OVERVIEW</p>
+                <span id="case-id-tag" class="mono muted"></span>
+              </div>
+              <h1 id="player-title">—</h1>
+              <p id="archetype-summary" class="muted"></p>
+            </div>
+            <div class="case-badges">
+              <span id="tier-badge" class="tier-badge">—</span>
+              <span id="case-status-badge" class="status-badge">OPEN</span>
+            </div>
+          </div>
+
+          <div id="reason-strip" class="reason-strip"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span>Readiness Lift (95% LB)</span>
+              <strong id="kpi-lift">—</strong>
+              <small id="kpi-lift-sub" class="muted">—</small>
+            </div>
+            <div class="kpi">
+              <span>Breadth (Ses / Enc / Tgt)</span>
+              <strong id="kpi-breadth">—</strong>
+              <small id="kpi-breadth-sub" class="muted">—</small>
+            </div>
+            <div class="kpi">
+              <span>Matched Cond. Logit OR</span>
+              <strong id="kpi-logit">—</strong>
+              <small id="kpi-logit-sub" class="muted">—</small>
+            </div>
+            <div class="kpi">
+              <span>LOSO Session Stability</span>
+              <strong id="kpi-loso">—</strong>
+              <small id="kpi-loso-sub" class="muted">—</small>
+            </div>
+            <div class="kpi">
+              <span>Concealed Sector Turn</span>
+              <strong id="kpi-sector">—</strong>
+              <small id="kpi-sector-sub" class="muted">—</small>
+            </div>
+            <div class="kpi">
+              <span>Pre-Exposure (Experimental)</span>
+              <strong id="kpi-pre">—</strong>
+              <small id="kpi-pre-sub" class="muted">Supporting only · non-promoting</small>
+            </div>
+          </div>
+
+          <nav class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="evidence">Incidents &amp; Tactical Replay</button>
+            <button type="button" class="tab" data-tab="stats">Statistics &amp; Negative Controls</button>
+            <button type="button" class="tab" data-tab="timeline">Session Timeline Explorer</button>
+          </nav>
+
+          <!-- TAB 1: INCIDENTS & TACTICAL REPLAY -->
+          <section id="tab-evidence" class="tab-panel">
+            <div class="evidence-split">
+              <div class="panel incident-list-panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="eyebrow">OBSERVATIONS &amp; INCIDENTS</p>
+                    <span id="incident-count" class="muted">0 incidents</span>
+                  </div>
+                  <select id="incident-filter">
+                    <option value="all">All sampled</option>
+                    <option value="hidden_unexplained">Hidden · Unexplained</option>
+                    <option value="hidden_audio">Hidden · Audio/Cue explained</option>
+                    <option value="neutral">Neutral controls</option>
+                  </select>
+                </div>
+                <div id="incident-list" class="incident-list"></div>
+              </div>
+
+              <div class="panel canvas-panel">
+                <div class="panel-head canvas-toolbar">
+                  <div>
+                    <p class="eyebrow">2D TACTICAL &amp; 5-POINT VISIBILITY-RAY REPLAY</p>
+                    <span id="canvas-status" class="muted">Select an incident to inspect rays and trajectories</span>
+                  </div>
+                  <div class="toolbar-actions">
+                    <div class="segmented" role="group" aria-label="Probe snapshot phase">
+                      <button type="button" id="phase-final" class="seg active">Final Probe</button>
+                      <button type="button" id="phase-start" class="seg">Occlusion Start</button>
+                    </div>
+                    <button type="button" id="canvas-fit" class="btn-sm">Fit</button>
+                    <button type="button" id="canvas-out" class="btn-sm">−</button>
+                    <button type="button" id="canvas-in" class="btn-sm">+</button>
+                  </div>
+                </div>
+                <div class="canvas-stage">
+                  <canvas id="tactical-canvas" aria-label="2D spatial replay of observer, target, visibility rays, and audio cue ranges"></canvas>
+                  <div class="canvas-legend">
+                    <span><i class="dot dot-obs"></i>Observer</span>
+                    <span><i class="dot dot-tgt"></i>Target</span>
+                    <span><i class="dot dot-blocked"></i>Hard-Blocked Ray</span>
+                    <span><i class="dot dot-clear"></i>Clear Ray</span>
+                    <span><i class="dot dot-audio"></i>Audio Cue Range</span>
+                  </div>
+                </div>
+                <div class="playback-bar">
+                  <button type="button" id="play-toggle" class="btn-sm">▶ Play</button>
+                  <button type="button" id="frame-prev" class="btn-sm">⟨</button>
+                  <input id="frame-slider" type="range" min="0" max="0" value="0">
+                  <button type="button" id="frame-next" class="btn-sm">⟩</button>
+                  <span id="frame-label" class="mono muted">No replay frames</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-grid">
+              <div class="panel">
+                <p class="eyebrow">EVENT CONTEXT V1 (AUTHORITATIVE TIER A)</p>
+                <div id="event-context-body" class="kv-body muted">Select an incident.</div>
+              </div>
+              <div class="panel">
+                <p class="eyebrow">VISIBILITY RAY EVIDENCE V1 &amp; CUE LEDGER</p>
+                <div id="ray-cue-body" class="kv-body muted">Select an incident.</div>
+              </div>
+              <div class="panel">
+                <p class="eyebrow">TIMING INTERVAL &amp; MATCHED NEUTRAL CONTROLS</p>
+                <div id="timing-controls-body" class="kv-body muted">Select an incident.</div>
+              </div>
+            </div>
+
+            <section class="panel disposition-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">HUMAN REVIEW DISPOSITION</p>
+                  <span class="muted">Records an auditable review decision via <code>POST /v1/review-cases/{id}/dispositions</code></span>
+                </div>
+              </div>
+              <div class="disposition-grid">
+                <form id="disposition-form" class="disp-form">
+                  <div class="disp-row">
+                    <label>
+                      <span>Reviewer ID (synthetic)</span>
+                      <input id="disp-reviewer" type="text" value="sandbox-reviewer" required>
+                    </label>
+                    <label>
+                      <span>Disposition</span>
+                      <select id="disp-value">
+                        <option value="ESCALATE_MANUAL_REVIEW">ESCALATE_MANUAL_REVIEW</option>
+                        <option value="EXPLAINED_BY_AUDIO_OR_CONTEXT">EXPLAINED_BY_AUDIO_OR_CONTEXT</option>
+                        <option value="NEEDS_MORE_SESSIONS">NEEDS_MORE_SESSIONS</option>
+                        <option value="DISMISSED_BENIGN">DISMISSED_BENIGN</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label>
+                    <span>Review notes (observable evidence &amp; alternative explanations)</span>
+                    <textarea id="disp-notes" rows="2" placeholder="Document visibility ray blockers, cue facts, matched controls, and uncertainty…"></textarea>
+                  </label>
+                  <button type="submit" class="btn-primary">Record Disposition</button>
+                </form>
+
+                <div class="disp-history">
+                  <p class="eyebrow">CASE AUDIT TRAIL</p>
+                  <div id="disposition-list" class="audit-list muted">No dispositions recorded for this case yet.</div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <!-- TAB 2: STATISTICS & NEGATIVE CONTROLS -->
+          <section id="tab-stats" class="tab-panel hidden">
+            <div class="stats-grid">
+              <div class="panel">
+                <p class="eyebrow">READINESS RATE COMPARISON</p>
+                <p class="muted small">Hidden unexplained posterior rate vs neutral no-relevant-target control rate (Beta(5,5) prior).</p>
+                <div id="readiness-bars" class="bars"></div>
+              </div>
+
+              <div class="panel">
+                <p class="eyebrow">PREREGISTERED NEGATIVE-CONTROL GATES</p>
+                <p class="muted small">Incomplete or failed controls fail closed and suppress HIGH_PRIORITY_REVIEW.</p>
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Control Check</th><th>Status</th><th>Effect</th><th>Reason</th></tr>
+                  </thead>
+                  <tbody id="neg-controls-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <p class="eyebrow">ALGORITHM VERSIONS &amp; LIMITATIONS</p>
+              <div id="algo-versions" class="version-grid"></div>
+              <ul id="limitations-list" class="limitations-list"></ul>
+            </div>
+          </section>
+
+          <!-- TAB 3: SESSION TIMELINE EXPLORER -->
+          <section id="tab-timeline" class="tab-panel hidden">
+            <div class="panel">
+              <div class="timeline-controls">
+                <label>
+                  <span>Player Session</span>
+                  <select id="timeline-session"></select>
+                </label>
+                <label>
+                  <span>Event Type</span>
+                  <select id="timeline-type"><option value="">All events</option></select>
+                </label>
+                <label>
+                  <span>Search Payload</span>
+                  <input id="timeline-search" type="search" placeholder="blocker, cue, weapon, target…">
+                </label>
+                <label class="checkbox-inline">
+                  <input id="timeline-related" type="checkbox" checked>
+                  <span>Include related-player context</span>
+                </label>
+              </div>
+              <div id="timeline-list" class="timeline-list"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/assets/canvas.js" defer></script>
+  <script src="/assets/sandbox.js" defer></script>
+</body>
+</html>

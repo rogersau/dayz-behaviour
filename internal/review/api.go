@@ -164,7 +164,46 @@ func (r *MemoryRepository) AddDisposition(value Disposition) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.dispositions = append(r.dispositions, value)
+	if existing, ok := r.cases[value.CaseID]; ok {
+		existing.Status = value.Disposition
+		r.cases[value.CaseID] = existing
+	}
 	return nil
+}
+
+func (r *MemoryRepository) PutCase(value Case) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.cases[value.CaseID] = value
+}
+
+func (r *MemoryRepository) PutAlgorithmRun(value AlgorithmRun) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.algorithmRuns[value.RunID] = value
+}
+
+func (r *MemoryRepository) ListCases() []Case {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	result := make([]Case, 0, len(r.cases))
+	for _, item := range r.cases {
+		result = append(result, item)
+	}
+	sort.Slice(result, func(i, j int) bool { return result[i].CaseID < result[j].CaseID })
+	return result
+}
+
+func (r *MemoryRepository) ListDispositions(caseID string) []Disposition {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	result := make([]Disposition, 0, len(r.dispositions))
+	for _, item := range r.dispositions {
+		if caseID == "" || item.CaseID == caseID {
+			result = append(result, item)
+		}
+	}
+	return result
 }
 
 type API struct {
